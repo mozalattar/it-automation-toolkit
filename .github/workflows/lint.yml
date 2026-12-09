@@ -42,3 +42,34 @@ jobs:
           Install-Module ps2exe -Force -Scope CurrentUser
           Invoke-ps2exe -inputFile windows/intunewin-gui/IntuneWinAppUtilGUI.ps1 -outputFile IntuneWinAppUtilGUI.exe -noConsole -STA
           if (-not (Test-Path IntuneWinAppUtilGUI.exe)) { exit 1 }
+      - name: Open the window, package an MSI from the command line, take screenshots
+        shell: powershell
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'smoke'; New-Item -ItemType Directory $dir -Force | Out-Null
+          Copy-Item IntuneWinAppUtilGUI.exe $dir
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest 'https://raw.githubusercontent.com/microsoft/Microsoft-Win32-Content-Prep-Tool/master/IntuneWinAppUtil.exe' -OutFile (Join-Path $dir 'IntuneWinAppUtil.exe') -UseBasicParsing
+          $src = Join-Path $env:RUNNER_TEMP 'Sample App'; New-Item -ItemType Directory $src -Force | Out-Null
+          Invoke-WebRequest 'https://github.com/ip7z/7zip/releases/download/24.09/7z2409-x64.msi' -OutFile (Join-Path $src '7z2409-x64.msi') -UseBasicParsing
+          New-Item -ItemType Directory "$env:APPDATA\IntuneWinAppUtilGUI" -Force | Out-Null
+          @{ OutputFolder = "$env:RUNNER_TEMP\packages"; OpenWhenDone = $false } | ConvertTo-Json | Set-Content "$env:APPDATA\IntuneWinAppUtilGUI\settings.json"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Snap($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save((Join-Path $env:RUNNER_TEMP "$name.png")); $g.Dispose(); $bmp.Dispose()
+          }
+          $p = Start-Process (Join-Path $dir 'IntuneWinAppUtilGUI.exe') -PassThru
+          Start-Sleep 4; Snap 'window-start'
+          Stop-Process $p -Force; Start-Sleep 1
+          $p = Start-Process (Join-Path $dir 'IntuneWinAppUtilGUI.exe') -ArgumentList "`"$src\7z2409-x64.msi`"" -PassThru
+          Start-Sleep 15; Snap 'window-done'
+          Get-ChildItem "$env:RUNNER_TEMP\packages" | Format-Table Name, Length
+          Stop-Process $p -Force
+          if (-not (Get-ChildItem "$env:RUNNER_TEMP\packages" -Filter *.intunewin)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/window-*.png

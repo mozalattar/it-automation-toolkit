@@ -395,7 +395,10 @@ function Complete-Job([bool]$Success, [string]$Message) {
         $raw = Join-Path $job.RawOut ([System.IO.Path]::GetFileNameWithoutExtension((Split-Path -Leaf $job.Setup)) + '.intunewin')
         $name = [System.IO.Path]::GetFileName($raw)
         if ($script:Settings.RenameOutput -and $job.Info.Name) {
-            $nice = "$($job.Info.Name) $($job.Info.Version)".Trim()
+            $nice = "$($job.Info.Name)".Trim()
+            # Add the version unless the name already carries it ("7-Zip 24.09 (x64 edition)")
+            $shortVersion = ("$($job.Info.Version)" -split '\.')[0..1] -join '.'
+            if ($job.Info.Version -and $nice -notmatch [regex]::Escape($shortVersion)) { $nice = "$nice $($job.Info.Version)" }
             foreach ($c in [System.IO.Path]::GetInvalidFileNameChars()) { $nice = $nice.Replace([string]$c, '') }
             if ($nice) { $name = "$nice.intunewin" }
         }
