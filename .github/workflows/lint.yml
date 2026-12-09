@@ -27,3 +27,18 @@ jobs:
             ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost }
           $results | Format-Table -AutoSize
           if ($results | Where-Object Severity -eq 'Error') { exit 1 }
+
+  intunewin-gui:
+    name: IntuneWin Packager (Windows test and EXE build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test with a real MSI and Microsoft's tool
+        shell: powershell
+        run: ./tests/Test-IntuneWinGui.ps1
+      - name: Build the EXE with PS2EXE
+        shell: powershell
+        run: |
+          Install-Module ps2exe -Force -Scope CurrentUser
+          Invoke-ps2exe -inputFile windows/intunewin-gui/IntuneWinAppUtilGUI.ps1 -outputFile IntuneWinAppUtilGUI.exe -noConsole -STA
+          if (-not (Test-Path IntuneWinAppUtilGUI.exe)) { exit 1 }
