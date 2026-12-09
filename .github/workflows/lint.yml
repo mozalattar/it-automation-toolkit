@@ -48,7 +48,7 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'smoke'; New-Item -ItemType Directory $dir -Force | Out-Null
           Copy-Item IntuneWinAppUtilGUI.exe $dir
           $ProgressPreference = 'SilentlyContinue'
-          Invoke-WebRequest 'https://raw.githubusercontent.com/microsoft/Microsoft-Win32-Content-Prep-Tool/master/IntuneWinAppUtil.exe' -OutFile (Join-Path $dir 'IntuneWinAppUtil.exe') -UseBasicParsing
+          # No IntuneWinAppUtil.exe next to the GUI: the app must fetch it from Microsoft by itself
           $src = Join-Path $env:RUNNER_TEMP 'Sample App'; New-Item -ItemType Directory $src -Force | Out-Null
           Invoke-WebRequest 'https://github.com/ip7z/7zip/releases/download/24.09/7z2409-x64.msi' -OutFile (Join-Path $src '7z2409-x64.msi') -UseBasicParsing
           New-Item -ItemType Directory "$env:APPDATA\IntuneWinAppUtilGUI" -Force | Out-Null
@@ -61,10 +61,11 @@ jobs:
             $bmp.Save((Join-Path $env:RUNNER_TEMP "$name.png")); $g.Dispose(); $bmp.Dispose()
           }
           $p = Start-Process (Join-Path $dir 'IntuneWinAppUtilGUI.exe') -PassThru
-          Start-Sleep 4; Snap 'window-start'
+          Start-Sleep 6; Snap 'window-start'
           Stop-Process $p -Force; Start-Sleep 1
           $p = Start-Process (Join-Path $dir 'IntuneWinAppUtilGUI.exe') -ArgumentList "`"$src\7z2409-x64.msi`"" -PassThru
-          Start-Sleep 15; Snap 'window-done'
+          Start-Sleep 20; Snap 'window-done'
+          if (-not (Test-Path "$env:LOCALAPPDATA\IntuneWinAppUtilGUI\IntuneWinAppUtil.exe")) { Write-Host 'Tool was not fetched'; exit 1 }
           Get-ChildItem "$env:RUNNER_TEMP\packages" | Format-Table Name, Length
           Stop-Process $p -Force
           if (-not (Get-ChildItem "$env:RUNNER_TEMP\packages" -Filter *.intunewin)) { exit 1 }

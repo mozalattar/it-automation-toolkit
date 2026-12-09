@@ -122,12 +122,10 @@ function Find-IntuneUtil {
 }
 
 function Install-IntuneUtil {
-    $answer = [System.Windows.Forms.MessageBox]::Show(
-        "IntuneWinAppUtil.exe (Microsoft's Win32 Content Prep Tool) was not found next to this app.`n`n" +
-        "Download it now from Microsoft's official GitHub repository?`n$ToolUrl`n`n" +
-        "Its Microsoft signature is checked before it is used.",
-        $AppTitle, [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Question)
-    if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { return $null }
+    # Built in: Microsoft's licence does not allow IntuneWinAppUtil.exe to be shipped inside this app, so the
+    # app fetches it once from Microsoft's official GitHub repository into %LOCALAPPDATA%\IntuneWinAppUtilGUI,
+    # checks its Microsoft signature, and reuses it from then on. Nothing for the user to do.
+    if ($script:Status) { Show-Status "Getting Microsoft's packaging tool (one time, 60 KB)..." 'Busy'; $script:Form.Refresh() }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         if (-not (Test-Path -LiteralPath $ToolCache)) { [void](New-Item -ItemType Directory -Path $ToolCache -Force) }
@@ -140,9 +138,10 @@ function Install-IntuneUtil {
         }
         $final = Join-Path $ToolCache 'IntuneWinAppUtil.exe'
         Move-Item -LiteralPath $temp -Destination $final -Force
+        if ($script:Status) { Show-Status "Microsoft's packaging tool is ready." 'Ok' }
         return $final
     } catch {
-        [System.Windows.Forms.MessageBox]::Show("Could not download IntuneWinAppUtil.exe:`n$($_.Exception.Message)`n`n" +
+        [System.Windows.Forms.MessageBox]::Show("Could not get Microsoft's packaging tool (IntuneWinAppUtil.exe):`n$($_.Exception.Message)`n`n" +
             "Download it yourself from https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool and put it next to this app.",
             $AppTitle, [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
         return $null
@@ -537,8 +536,9 @@ $form.Controls.Add($go)
 $status = New-Object System.Windows.Forms.Label
 $status.SetBounds(178, 335, 526, 22)
 $status.Anchor = 'Top, Left, Right'
-$status.Text = if ($script:IntuneUtil) { 'Ready. Drop an installer to start.' } else { 'Ready. IntuneWinAppUtil.exe will be downloaded from Microsoft when needed.' }
+$status.Text = 'Ready. Drop an installer to start.'
 $form.Controls.Add($status)
+$script:Status = $status
 
 $queueLabel = New-Object System.Windows.Forms.Label
 $queueLabel.SetBounds(178, 357, 300, 20)
@@ -784,6 +784,8 @@ $timer.Add_Tick({
 
 $form.Add_Shown({
     Show-QueueState
+    # Make sure Microsoft's tool is in place before the first package, so packaging starts instantly
+    if (-not $script:IntuneUtil) { $script:IntuneUtil = Install-IntuneUtil; if ($script:IntuneUtil -and $StartupItems.Count -eq 0) { Show-Status 'Ready. Drop an installer to start.' 'Ok' } }
     if ($StartupItems.Count -gt 0) { Add-PathToQueue $StartupItems $true }
 })
 

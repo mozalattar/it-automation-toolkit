@@ -17,7 +17,7 @@ It is a front end for Microsoft's own [Win32 Content Prep Tool](https://github.c
 | Intune details | Look them up | **Name, version, publisher, install and uninstall commands**, MSI product code and a detection hint, with copy buttons |
 | Silent switches | Search the web | **Recognised** for MSI, Inno Setup, NSIS, WiX bundles, InstallShield, Squirrel and PSAppDeployToolkit |
 | Several apps | One at a time | **Queue**: drop many files at once and they are packaged one after another |
-| The tool itself | Download it separately | **Downloaded for you** from Microsoft's GitHub if missing, and its Microsoft signature is checked |
+| The tool itself | Download it separately | **Built in:** fetched once from Microsoft automatically, signature checked |
 | While it runs | The window freezes | Runs in the background with a **live log** and timer |
 
 Your choices (output folder and options) are remembered for next time.
@@ -27,7 +27,9 @@ Your choices (output folder and options) are remembered for next time.
 1. Download **`IntuneWinAppUtilGUI.exe`** from the [latest release](https://github.com/mozalattar/it-automation-toolkit/releases/latest).
 2. Double-click it. That's all.
 
-`IntuneWinAppUtil.exe` is optional: put it next to the GUI if you have it, or let the GUI download it from Microsoft the first time (it asks before downloading).
+Nothing else to download. Microsoft's packaging tool (`IntuneWinAppUtil.exe`) is built in: the first time the app opens it fetches the tool (60 KB) straight from [Microsoft's official repository](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool), checks that it is signed by Microsoft, and keeps it in `%LOCALAPPDATA%\IntuneWinAppUtilGUI`. If you already have `IntuneWinAppUtil.exe` next to the GUI, that copy is used instead (handy on machines without internet).
+
+> Why not inside the EXE? Microsoft's licence for the Win32 Content Prep Tool does not allow it to be republished, so the app gets it from Microsoft for you instead.
 
 ## Use it
 

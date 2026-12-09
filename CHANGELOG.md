@@ -9,7 +9,7 @@
 - **Busy folders handled:** a setup file in Downloads or on the Desktop is packaged on its own instead of with the whole folder.
 - **Named packages:** "<App> <Version>.intunewin", read from the installer.
 - **Intune details:** name, version, publisher, install and uninstall commands, MSI product code and a detection hint, with copy buttons. Silent switches recognised for MSI, Inno Setup, NSIS, WiX bundles, InstallShield, Squirrel and PSAppDeployToolkit.
-- **Tool download:** IntuneWinAppUtil.exe is downloaded from Microsoft's GitHub when missing (after asking), and its Microsoft signature is checked.
+- **Microsoft's tool built in:** IntuneWinAppUtil.exe is fetched once from Microsoft's GitHub automatically on first start and its Microsoft signature is checked (Microsoft's licence does not allow shipping it inside the EXE). A copy next to the GUI is used if present.
 - **No more freezing:** packaging runs in the background with a live log and timer. Settings are remembered.
 - **Tested on Windows on every change:** GitHub Actions reads and packages a real MSI with Microsoft's tool, builds the EXE and opens the window.
 
