@@ -74,3 +74,57 @@ jobs:
         with:
           name: screenshots
           path: ${{ runner.temp }}/window-*.png
+
+  lenovo-warranty:
+    name: Lenovo Warranty Checker (Windows test and EXE build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the EXE with PS2EXE
+        shell: powershell
+        run: |
+          Install-Module ps2exe -Force -Scope CurrentUser
+          Invoke-ps2exe -inputFile windows/lenovo-warranty/LenovoWarrantyGUI.ps1 -outputFile LenovoWarrantyChecker.exe -noConsole -STA
+          if (-not (Test-Path LenovoWarrantyChecker.exe)) { exit 1 }
+      - name: Open the window with a serial list, let it check, take a screenshot
+        shell: powershell
+        run: |
+          $list = Join-Path $env:RUNNER_TEMP 'serials.txt'
+          "Serial`nPF2ABC12`nR90K1234`nPF2ABC12" | Set-Content $list
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $p = Start-Process (Resolve-Path .\LenovoWarrantyChecker.exe) -ArgumentList "`"$list`"" -PassThru
+          $dir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Lenovo warranty'
+          for ($i = 0; $i -lt 60 -and -not (Get-ChildItem $dir -Filter *.csv -ErrorAction SilentlyContinue); $i++) { Start-Sleep 3 }
+          Start-Sleep 2
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save((Join-Path $env:RUNNER_TEMP 'lenovo-window.png'))
+          Stop-Process $p -Force
+          $csv = Get-ChildItem $dir -Filter *.csv | Select-Object -First 1
+          if (-not $csv) { Write-Host 'No results saved'; exit 1 }
+          $rows = @(Import-Csv $csv.FullName)
+          $rows | Format-Table Serial, Status, 'Days left', Product, Note -AutoSize | Out-String -Width 200
+          if ($rows.Count -ne 2) { Write-Host "Expected 2 unique serials, got $($rows.Count)"; exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lenovo-screenshot
+          path: ${{ runner.temp }}/lenovo-window.png
+
+  mac-toolkit:
+    name: macOS scripts (dry runs) and Mac IT Toolkit app
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dry runs on a real Mac (nothing is changed)
+        run: |
+          sudo bash macos/defender-removal/uninstall_defender.sh --dry-run
+          sudo bash macos/anydesk-removal/uninstall_anydesk.sh --dry-run
+          bash macos/cache-cleaner/clear_caches.sh --dry-run
+      - name: Build the app
+        run: |
+          ./macos/mac-it-toolkit-app/build.sh "$RUNNER_TEMP/app"
+          ls -la "$RUNNER_TEMP/app/Mac IT Toolkit.app/Contents/Resources/scripts"
+          codesign --verify --deep "$RUNNER_TEMP/app/Mac IT Toolkit.app"
+          test -f "$RUNNER_TEMP/app/Mac-IT-Toolkit.zip"
