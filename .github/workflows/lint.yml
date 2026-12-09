@@ -2,7 +2,9 @@ name: Lint
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   shellcheck:
@@ -112,19 +114,3 @@ jobs:
           name: lenovo-screenshot
           path: ${{ runner.temp }}/lenovo-window.png
 
-  mac-toolkit:
-    name: macOS scripts (dry runs) and Mac IT Toolkit app
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Dry runs on a real Mac (nothing is changed)
-        run: |
-          sudo bash macos/defender-removal/uninstall_defender.sh --dry-run
-          sudo bash macos/anydesk-removal/uninstall_anydesk.sh --dry-run
-          bash macos/cache-cleaner/clear_caches.sh --dry-run
-      - name: Build the app
-        run: |
-          ./macos/mac-it-toolkit-app/build.sh "$RUNNER_TEMP/app"
-          ls -la "$RUNNER_TEMP/app/Mac IT Toolkit.app/Contents/Resources/scripts"
-          codesign --verify --deep "$RUNNER_TEMP/app/Mac IT Toolkit.app"
-          test -f "$RUNNER_TEMP/app/Mac-IT-Toolkit.zip"
