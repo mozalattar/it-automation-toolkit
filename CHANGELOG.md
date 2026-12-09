@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.0.0 (December 2026)
+
+### IntuneWin Packager (was IntuneWinAppUtil GUI): rebuilt as a one-click tool
+- **Drop and done:** drop files or folders anywhere on the window and packaging starts at once. Several files are queued.
+- **Right-click from Explorer:** one click adds "Send to > Intune package (.intunewin)". Files on the command line are packaged on start.
+- **No fields to fill in:** the setup file is found inside a folder (PSADT, install.cmd, setup.exe, a single MSI); you are asked only when it is unclear.
+- **Busy folders handled:** a setup file in Downloads or on the Desktop is packaged on its own instead of with the whole folder.
+- **Named packages:** "<App> <Version>.intunewin", read from the installer.
+- **Intune details:** name, version, publisher, install and uninstall commands, MSI product code and a detection hint, with copy buttons. Silent switches recognised for MSI, Inno Setup, NSIS, WiX bundles, InstallShield, Squirrel and PSAppDeployToolkit.
+- **Tool download:** IntuneWinAppUtil.exe is downloaded from Microsoft's GitHub when missing (after asking), and its Microsoft signature is checked.
+- **No more freezing:** packaging runs in the background with a live log and timer. Settings are remembered.
+- **Tested on Windows on every change:** GitHub Actions reads and packages a real MSI with Microsoft's tool, builds the EXE and opens the window.
+
 ## 2.0.1 (November 2026)
 - The repository is renamed from `mozlattarscriptmaster` to **`it-automation-toolkit`**. Old links redirect automatically.
 - New issue forms, social preview image and GitHub-hosted badges.

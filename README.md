@@ -4,7 +4,7 @@
 
 [![Lint](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/lint.yml/badge.svg)](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/lint.yml) [![Release](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/release.yml/badge.svg)](https://github.com/mozalattar/it-automation-toolkit/releases/latest)
 
-**Platforms:** macOS · Windows  |  **Languages:** Bash · PowerShell  |  **Latest release:** [v2.0.0](https://github.com/mozalattar/it-automation-toolkit/releases/latest)
+**Platforms:** macOS · Windows  |  **Languages:** Bash · PowerShell  |  **Latest release:** [v3.0.0](https://github.com/mozalattar/it-automation-toolkit/releases/latest)
 
 Scripts written and used in real enterprise environments (Microsoft Intune, macOS fleets, IT audits). Every script explains what it will do before it does it, and the destructive ones support a `--dry-run` mode.
 
@@ -14,7 +14,7 @@ Scripts written and used in real enterprise environments (Microsoft Intune, macO
 
 | Tool | Platform | What it does |
 |---|---|---|
-| [**IntuneWinAppUtil GUI**](windows/intunewin-gui) | Windows | A drag-and-drop window for Microsoft's Win32 Content Prep Tool. Builds `.intunewin` packages without typing commands. |
+| [**IntuneWin Packager**](windows/intunewin-gui) | Windows | One-click `.intunewin` packages for Intune: drop an installer (or right-click it) and get the package plus its install and uninstall commands. |
 | [**Lenovo Warranty Scanner**](windows/lenovo-warranty) | Windows | Checks warranty status, model, purchase year and age for hundreds of Lenovo serials and exports a CSV for asset audits. |
 | [**Microsoft Defender Removal**](macos/defender-removal) | macOS | Removes Microsoft Defender for Endpoint with Microsoft's own uninstaller first, then cleans the leftovers. Other Microsoft apps are untouched. |
 | [**AnyDesk Removal**](macos/anydesk-removal) | macOS | Removes AnyDesk, its background services and the settings of every user. MDM-friendly. |

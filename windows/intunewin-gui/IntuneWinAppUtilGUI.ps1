@@ -566,32 +566,32 @@ $result.ReadOnly = $true
 $result.ScrollBars = 'Vertical'
 $result.BackColor = [System.Drawing.Color]::FromArgb(250, 250, 250)
 $result.Font = New-Object System.Drawing.Font('Consolas', 9.5)
-$result.SetBounds(16, 412, 688, 150)
+$result.SetBounds(16, 412, 688, 176)
 $result.Anchor = 'Top, Left, Right'
 $result.Text = 'After packaging, the app name, version and the install / uninstall commands appear here.'
 $form.Controls.Add($result)
 
 $copyInstall = New-Object System.Windows.Forms.Button
 $copyInstall.Text = 'Copy install command'
-$copyInstall.SetBounds(16, 568, 180, 30)
+$copyInstall.SetBounds(16, 596, 180, 30)
 $copyInstall.Enabled = $false
 $form.Controls.Add($copyInstall)
 
 $copyUninstall = New-Object System.Windows.Forms.Button
 $copyUninstall.Text = 'Copy uninstall command'
-$copyUninstall.SetBounds(202, 568, 190, 30)
+$copyUninstall.SetBounds(202, 596, 190, 30)
 $copyUninstall.Enabled = $false
 $form.Controls.Add($copyUninstall)
 
 $showFile = New-Object System.Windows.Forms.Button
 $showFile.Text = 'Show package'
-$showFile.SetBounds(398, 568, 130, 30)
+$showFile.SetBounds(398, 596, 130, 30)
 $showFile.Enabled = $false
 $form.Controls.Add($showFile)
 
 $showLog = New-Object System.Windows.Forms.CheckBox
 $showLog.Text = 'Show log'
-$showLog.SetBounds(610, 572, 94, 24)
+$showLog.SetBounds(610, 600, 94, 24)
 $showLog.Anchor = 'Top, Right'
 $form.Controls.Add($showLog)
 $script:ShowLog = $showLog
@@ -602,7 +602,7 @@ $log.ReadOnly = $true
 $log.ScrollBars = 'Vertical'
 $log.WordWrap = $false
 $log.Font = New-Object System.Drawing.Font('Consolas', 9)
-$log.SetBounds(16, 606, 688, 0)
+$log.SetBounds(16, 634, 688, 0)
 $log.Anchor = 'Top, Bottom, Left, Right'
 $log.Visible = $false
 $form.Controls.Add($log)

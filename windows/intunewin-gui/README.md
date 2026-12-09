@@ -1,113 +1,66 @@
-# IntuneWinAppUtil GUI
+# IntuneWin Packager (IntuneWinAppUtil GUI)
 
-IntuneWinAppUtil GUI is a PowerShell-based graphical interface for the Microsoft Win32 Content Prep Tool (`IntuneWinAppUtil.exe`). This GUI simplifies the process of converting application installation files into the `.intunewin` format for use with Microsoft Intune.
+**One-click `.intunewin` packages for Microsoft Intune.** Drop an installer on the window and the package is built, named and ready to upload, with the install and uninstall commands written out for you.
 
-## Features
+It is a front end for Microsoft's own [Win32 Content Prep Tool](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool) (`IntuneWinAppUtil.exe`), so the packages are exactly what Microsoft's tool produces.
 
-- **User-Friendly Interface**: Simplifies the packaging process with a graphical interface.
-- **Drag-and-Drop**: Supports drag-and-drop functionality for source folders and setup files.
-- **Paths with spaces**: Folder and file names with spaces work.
-- **Browse Buttons**: Allows users to browse and select the source folder, setup file, and output folder.
-- **Automated Packaging**: Automates the command-line usage of the Microsoft Win32 Content Prep Tool.
-- **Portable Mode**: Can be run as a PowerShell script or as a standalone EXE.
+![IntuneWin Packager after packaging 7-Zip](gui-interface.png)
 
-## Prerequisites
+## What it does for you
 
-- **IntuneWinAppUtil.exe**: Download the official Microsoft Win32 Content Prep Tool from the [Microsoft GitHub Repository](https://github.com/Microsoft/Microsoft-Win32-Content-Prep-Tool).
-- **Windows PowerShell 5.1** (recommended for GUI stability).
+| Step | Before (IntuneWinAppUtil.exe on its own) | Now |
+|---|---|---|
+| Start | Type `-c`, `-s`, `-o` paths in a console | **Drop** a file or folder anywhere on the window, or right-click it in Explorer |
+| Setup file | Pick it by hand | **Found automatically** in a folder (PSADT, `install.cmd`, `setup.exe`, a single MSI...); asks only when it is unclear |
+| Busy folders | A setup file in Downloads packs the whole of Downloads | **Only the setup file** is packaged when it sits in Downloads, the Desktop or another busy folder |
+| Output | `setup.intunewin` | **`<App> <Version>.intunewin`**, read from the installer |
+| Intune details | Look them up | **Name, version, publisher, install and uninstall commands**, MSI product code and a detection hint, with copy buttons |
+| Silent switches | Search the web | **Recognised** for MSI, Inno Setup, NSIS, WiX bundles, InstallShield, Squirrel and PSAppDeployToolkit |
+| Several apps | One at a time | **Queue**: drop many files at once and they are packaged one after another |
+| The tool itself | Download it separately | **Downloaded for you** from Microsoft's GitHub if missing, and its Microsoft signature is checked |
+| While it runs | The window freezes | Runs in the background with a **live log** and timer |
 
-## Installation
+Your choices (output folder and options) are remembered for next time.
 
-1. **Create a Folder**:
-   - Create a folder and name it **IntuneGUI**
-   - Example:
-     ```
-     C:\IntuneGUI
-     ```
+## Get it
 
-2. **Download the Files**:
-   - Download `IntuneWinAppUtilGUI.exe` from the [Releases](https://github.com/mozalattar/it-automation-toolkit/releases) page, or clone this repository to use the `.ps1`.
-   - Download `IntuneWinAppUtil.exe` from the Microsoft repository.
+1. Download **`IntuneWinAppUtilGUI.exe`** from the [latest release](https://github.com/mozalattar/it-automation-toolkit/releases/latest).
+2. Double-click it. That's all.
 
-3. **Setup**:
-   - Drag & drop the required files into `C:\IntuneGUI`
+`IntuneWinAppUtil.exe` is optional: put it next to the GUI if you have it, or let the GUI download it from Microsoft the first time (it asks before downloading).
 
-   **PowerShell mode**
-   - `IntuneWinAppUtilGUI.ps1`
-   - `IntuneWinAppUtil.exe`
+## Use it
 
-   **EXE (portable) mode**
-   - `IntuneWinAppUtilGUI.exe` (download it from the [Releases](https://github.com/mozalattar/it-automation-toolkit/releases) page)
-   - `IntuneWinAppUtil.exe`
+- **Drop** one or more setup files (`.msi .exe .cmd .bat .ps1`) or app folders on the window. Packaging starts straight away.
+- Or **click** the drop area to browse, or use **Pick a folder instead**.
+- The package is saved to **Desktop\IntuneWin packages** (change it with **Change...**, or drop a folder on the box).
+- Copy the **install** and **uninstall** commands into the Win32 app in Intune.
 
-## Usage
+### One click from Explorer
 
-### Option 1: Run using EXE (Recommended – Portable)
+Click **Add to right-click menu (Send to)** once. After that, right-click any installer or app folder and choose **Send to > Intune package (.intunewin)**. On Windows 11 it is under **Show more options**.
 
-1. Ensure both files are in the same folder:
-   ```
-   IntuneWinAppUtilGUI.exe
-   IntuneWinAppUtil.exe
-   ```
-2. Double-click **IntuneWinAppUtilGUI.exe**
-3. The GUI will open automatically.
+### Command line
 
-> No PowerShell window or execution policy changes are required when using the EXE.
+Anything you pass on the command line is packaged as soon as the window opens:
 
-### Option 2: Run from PowerShell (.ps1)
-
-1. Open **PowerShell**.
-2. Navigate to the folder:
-   ```powershell
-   cd "C:\IntuneGUI"
-   ```
-3. Run the script:
-   ```powershell
-   .\IntuneWinAppUtilGUI.ps1
-   ```
-
-> **Note:** PowerShell requires `.\` to run scripts from the current directory.
-
-### Execution Policy (PowerShell only)
-
-If PowerShell blocks the script, run once:
 ```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+IntuneWinAppUtilGUI.exe "C:\Installers\7z2409-x64.msi" "C:\Apps\Contoso Agent"
 ```
 
-### PowerShell 7 / GUI Not Opening
+## Run the script instead of the EXE
 
-If the GUI does not open, run explicitly with Windows PowerShell and STA mode:
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File ".\IntuneWinAppUtilGUI.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\IntuneWinAppUtilGUI.ps1
 ```
 
-## Using the GUI
+Windows PowerShell 5.1 is recommended. The script relaunches itself in the right mode if needed.
 
-- **Source Folder**: Select the folder containing all installer files.
-- **Setup File**: Select the installer file **located inside the Source Folder** (e.g., `setup.exe`).
-- **Output Folder**: Select the destination folder for the `.intunewin` file.
-- Click **Convert** to package the application.
+## Good to know
 
-> **Important:**  
-> The setup file **must be located inside the Source Folder**.  
-> This is a requirement of Microsoft’s `IntuneWinAppUtil.exe`.
-
-## Screenshots
-
-**Running the script**
-
-![Running the script from PowerShell](running-the-script.png)
-
-**The GUI**
-
-![IntuneWinAppUtil GUI window](gui-interface.png)
-
-## Notes
-
-- `IntuneWinAppUtil.exe` must always be located next to the GUI (`.ps1` or `.exe`).
-- EXE mode is fully portable and recommended for end users.
-- Use Windows PowerShell 5.1 for best WinForms compatibility when running the `.ps1`.
+- An **EXE installer's silent switch** is shown when the installer type is recognised. For other EXEs, use the vendor's documented switch.
+- The **uninstall command** is filled in for MSI and PSAppDeployToolkit packages. For EXE installers, take it from the app's uninstall entry in the registry.
+- Packages are tested on every change: GitHub Actions packages a real MSI with Microsoft's tool on Windows and opens the window (see `tests/`).
 
 ## Building the EXE yourself
 
@@ -118,20 +71,10 @@ Install-Module ps2exe -Scope CurrentUser
 Invoke-ps2exe .\IntuneWinAppUtilGUI.ps1 .\IntuneWinAppUtilGUI.exe -noConsole -STA
 ```
 
-## License
+## License and disclaimer
 
-See the [LICENSE](../../LICENSE) in the repository root.
-
-## Disclaimer
-
-This project is not affiliated with or endorsed by Microsoft. It is a personal project designed to provide a user-friendly interface for the official Microsoft Win32 Content Prep Tool.
-
-## Legal Disclaimer
-
-The contents of this repository, including all scripts and associated documentation, are provided solely for internal, educational, and non-commercial use.
+See the [LICENSE](../../LICENSE) in the repository root. This project is not affiliated with or endorsed by Microsoft.
 
 ## Contact
 
-- **Mohammed AlAttar**
-- Email: [mozalattar@gmail.com](mailto:mozalattar@gmail.com)
-- LinkedIn: [Mohammed AlAttar](https://www.linkedin.com/in/mohammed-z-alattar/)
+- **Mohammed AlAttar**: [mozalattar@gmail.com](mailto:mozalattar@gmail.com) · [LinkedIn](https://www.linkedin.com/in/mohammed-z-alattar/) · [mohammedalattarai.com](https://mohammedalattarai.com)
