@@ -1,14 +1,32 @@
-# LenovoWarrantyScanner
+# Lenovo Warranty Checker
 
-## About
+**Check the warranty of hundreds of Lenovo devices in one go.** Paste the serial numbers (or drop a list), press **Check warranty**, and watch a coloured table fill in: status, days left, end date, model, purchase year and device age. Export it to Excel for your asset register or audit.
 
-Welcome to **LenovoWarrantyScanner**, a PowerShell-based tool for bulk Lenovo warranty lookups built by Mohammed AlAttar, IT manager and systems engineer with 19+ years of IT experience. This tool was developed to support enterprise IT asset management and audit readiness — specifically designed to cross-check thousands of Lenovo device serials against Lenovo's warranty API and populate an asset inventory with accurate purchase year and device age data.
+Built for enterprise asset management and audit readiness, and used on 750+ devices during an IT General Controls review.
 
-Built and battle-tested across 750+ devices during a live IT General Control Review audit.
+![Lenovo Warranty Checker](lenovo-gui.png)
 
----
+## The app (Windows)
 
-## What It Does
+1. Download **`LenovoWarrantyChecker.exe`** from the [latest release](https://github.com/mozalattar/it-automation-toolkit/releases/latest) and double-click it.
+2. Add serial numbers in any of these ways:
+   - paste them (one per line, or straight from an Excel column or an email)
+   - drop a `.txt` or `.csv` file on the window, or use **Open list...** (serials are picked out automatically, duplicates removed)
+   - click **This PC** to add the computer you are on
+3. Press **Check warranty**. Results appear as they arrive: green = active, red = expired, yellow = not found or failed. **Stop** at any time.
+4. **Save as CSV (Excel)** or **Copy table** to paste into Excel or an email. A copy is also saved automatically to `Documents\Lenovo warranty`.
+
+The summary line shows totals, the average device age and how many warranties end within 90 days.
+
+Starting the app with a list checks it straight away: `LenovoWarrantyChecker.exe C:\Audit\serials.txt`
+
+The first check installs the community **Get-LenovoInfo** script from the PowerShell Gallery for your user (no admin rights). It reads Lenovo's public warranty service; this project is not affiliated with Lenovo.
+
+## The script (for automation)
+
+The original command-line script, `Run-WarrantyCheck.ps1`, is still here for scheduled tasks and automation. It reads `serials.txt` and writes `warranty_results.csv`.
+
+### What the script does
 
 - Loads a list of serial numbers from a text file (`serials.txt`)
 - Queries the **Lenovo Warranty API** for each serial

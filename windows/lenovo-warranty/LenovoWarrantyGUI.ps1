@@ -64,8 +64,9 @@ function Get-LocalSerial {
 
 function ConvertTo-WarrantyRow([string]$Serial, $Info, [string]$ErrorText) {
     if ($ErrorText -or -not $Info) {
-        return [PSCustomObject]@{ Serial = $Serial; Product = ''; Model = ''; Status = 'Error'; 'Days left' = ''; 'Warranty ends' = ''
-                                  'Age (years)' = ''; 'Year purchased' = ''; 'Warranty type' = ''; Note = $(if ($ErrorText) { $ErrorText } else { 'No warranty record returned' }) }
+        # "Not found" = Lenovo has no record for that serial (typo, or not a Lenovo device); "Error" = the lookup failed
+        return [PSCustomObject]@{ Serial = $Serial; Product = ''; Model = ''; Status = $(if ($ErrorText) { 'Error' } else { 'Not found' }); 'Days left' = ''; 'Warranty ends' = ''
+                                  'Age (years)' = ''; 'Year purchased' = ''; 'Warranty type' = ''; Note = $(if ($ErrorText) { $ErrorText } else { 'Lenovo has no warranty record for this serial. Check it is typed correctly.' }) }
     }
     # Several warranty lines can exist (base, upgrades); keep the one that lasts longest
     $best = @($Info) | Sort-Object { $d = 0; [void][int]::TryParse("$($_.DaysLeft)", [ref]$d); $d } -Descending | Select-Object -First 1
@@ -296,12 +297,12 @@ function Show-Summary {
     $all = $script:Results
     $active = @($all | Where-Object Status -eq 'Active').Count
     $expired = @($all | Where-Object Status -eq 'Expired').Count
-    $errors = @($all | Where-Object Status -eq 'Error').Count
+    $errors = @($all | Where-Object { $_.Status -eq 'Error' -or $_.Status -eq 'Not found' }).Count
     $ages = @($all | Where-Object { "$($_.'Age (years)')" -ne '' } | ForEach-Object { [double]$_.'Age (years)' })
     $avg = if ($ages.Count) { ' - average age {0:N1} years' -f (($ages | Measure-Object -Average).Average) } else { '' }
     $soon = @($all | Where-Object { $_.Status -eq 'Active' -and "$($_.'Days left')" -ne '' -and [int]$_.'Days left' -le 90 }).Count
     $soonText = if ($soon) { " - $soon ending within 90 days" } else { '' }
-    $summary.Text = "Active $active - Expired $expired - Errors $errors$avg$soonText"
+    $summary.Text = "Active $active - Expired $expired - Not found or failed $errors$avg$soonText"
 }
 
 function Complete-Check([string]$Message, [string]$Kind) {

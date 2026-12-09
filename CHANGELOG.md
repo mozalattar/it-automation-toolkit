@@ -2,6 +2,18 @@
 
 ## 3.0.0 (December 2026)
 
+Every tool now comes as a ready-to-run app as well as a script.
+
+### New: Lenovo Warranty Checker app (Windows)
+- Paste serials, drop a .txt or .csv list, or click "This PC". Serials are picked out of any text and duplicates removed.
+- Results fill a coloured table as they arrive (active, expired, not found), with end date, model, purchase year and age. The window never freezes and a check can be stopped.
+- Summary with totals, average age and warranties ending within 90 days. Save as CSV for Excel or copy the table; a copy is saved automatically.
+- `LenovoWarrantyChecker.exe` is built for every release. `Run-WarrantyCheck.ps1` stays for automation.
+
+### New: Mac IT Toolkit app (macOS)
+- One double-click app for Defender removal, AnyDesk removal and the cache cleaner. Shows a preview (dry run) before any change and asks for admin rights only when needed. `Mac-IT-Toolkit.zip` is built for every release.
+- The macOS scripts are dry-run on a real Mac by GitHub Actions on every change.
+
 ### IntuneWin Packager (was IntuneWinAppUtil GUI): rebuilt as a one-click tool
 - **Drop and done:** drop files or folders anywhere on the window and packaging starts at once. Several files are queued.
 - **Right-click from Explorer:** one click adds "Send to > Intune package (.intunewin)". Files on the command line are packaged on start.

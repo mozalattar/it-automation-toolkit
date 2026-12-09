@@ -1,12 +1,22 @@
 # IT Automation Toolkit
 
-**Practical IT automation scripts for macOS and Windows: clean app removal, Intune packaging and asset audits.**
+**Practical IT automation for macOS and Windows: one-click apps and MDM-ready scripts for Intune packaging, asset audits and clean app removal.**
 
 [![Lint](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/lint.yml/badge.svg)](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/lint.yml) [![Release](https://github.com/mozalattar/it-automation-toolkit/actions/workflows/release.yml/badge.svg)](https://github.com/mozalattar/it-automation-toolkit/releases/latest)
 
 **Platforms:** macOS · Windows  |  **Languages:** Bash · PowerShell  |  **Latest release:** [v3.0.0](https://github.com/mozalattar/it-automation-toolkit/releases/latest)
 
-Scripts written and used in real enterprise environments (Microsoft Intune, macOS fleets, IT audits). Every script explains what it will do before it does it, and the destructive ones support a `--dry-run` mode.
+Written and used in real enterprise environments (Microsoft Intune, macOS fleets, IT audits). Each tool comes as a **ready-to-run app** for people who just want it done, and as a **plain script** for MDM and command-line use. Everything that removes something shows a preview first.
+
+## Download the apps
+
+| App | For | Download |
+|---|---|---|
+| **IntuneWin Packager** | Windows | [`IntuneWinAppUtilGUI.exe`](https://github.com/mozalattar/it-automation-toolkit/releases/latest) |
+| **Lenovo Warranty Checker** | Windows | [`LenovoWarrantyChecker.exe`](https://github.com/mozalattar/it-automation-toolkit/releases/latest) |
+| **Mac IT Toolkit** (Defender removal, AnyDesk removal, cache cleaner) | macOS | [`Mac-IT-Toolkit.zip`](https://github.com/mozalattar/it-automation-toolkit/releases/latest) |
+
+No installation: download and double-click. Each app is built from the scripts in this repository and tested on real Windows and macOS machines by GitHub Actions on every change.
 
 ---
 
@@ -15,7 +25,8 @@ Scripts written and used in real enterprise environments (Microsoft Intune, macO
 | Tool | Platform | What it does |
 |---|---|---|
 | [**IntuneWin Packager**](windows/intunewin-gui) | Windows | One-click `.intunewin` packages for Intune: drop an installer (or right-click it) and get the package plus its install and uninstall commands. |
-| [**Lenovo Warranty Scanner**](windows/lenovo-warranty) | Windows | Checks warranty status, model, purchase year and age for hundreds of Lenovo serials and exports a CSV for asset audits. |
+| [**Lenovo Warranty Checker**](windows/lenovo-warranty) | Windows | Paste or drop hundreds of Lenovo serials and see warranty status, end date, model, purchase year and age in a coloured table; export to Excel. |
+| [**Mac IT Toolkit app**](macos/mac-it-toolkit-app) | macOS | One double-click app for the three macOS tools below, with a preview before anything changes. |
 | [**Microsoft Defender Removal**](macos/defender-removal) | macOS | Removes Microsoft Defender for Endpoint with Microsoft's own uninstaller first, then cleans the leftovers. Other Microsoft apps are untouched. |
 | [**AnyDesk Removal**](macos/anydesk-removal) | macOS | Removes AnyDesk, its background services and the settings of every user. MDM-friendly. |
 | [**macOS Cache Cleaner**](macos/cache-cleaner) | macOS | Clears the user's app caches safely and shows how much space was freed. |
@@ -41,7 +52,7 @@ Copy-Item serials.example.txt serials.txt   # then add your serials
 .\Run-WarrantyCheck.ps1
 ```
 
-Ready-to-run downloads (including the compiled `IntuneWinAppUtilGUI.exe`) are on the [Releases](https://github.com/mozalattar/it-automation-toolkit/releases) page.
+The apps above are on the [Releases](https://github.com/mozalattar/it-automation-toolkit/releases) page.
 
 ## Using them safely
 
@@ -57,14 +68,16 @@ it-automation-toolkit/
 ├── macos/
 │   ├── anydesk-removal/      uninstall_anydesk.sh
 │   ├── cache-cleaner/        clear_caches.sh
-│   └── defender-removal/     uninstall_defender.sh
+│   ├── defender-removal/     uninstall_defender.sh
+│   └── mac-it-toolkit-app/   Mac IT Toolkit app (AppleScript + build script)
 ├── windows/
-│   ├── intunewin-gui/        IntuneWinAppUtilGUI.ps1
-│   └── lenovo-warranty/      Run-WarrantyCheck.ps1
-└── .github/workflows/        lint (ShellCheck, PSScriptAnalyzer) and release builds
+│   ├── intunewin-gui/        IntuneWin Packager (IntuneWinAppUtilGUI.ps1)
+│   └── lenovo-warranty/      Lenovo Warranty Checker (LenovoWarrantyGUI.ps1) and Run-WarrantyCheck.ps1
+├── tests/                    Windows tests run by GitHub Actions
+└── .github/workflows/        lint, Windows and macOS tests, release builds
 ```
 
-Every push is checked automatically with **ShellCheck** and **PSScriptAnalyzer**.
+Every push is checked automatically: **ShellCheck** and **PSScriptAnalyzer**, a real MSI packaged with Microsoft's tool on Windows, both Windows apps opened and used, and the macOS scripts dry-run on a real Mac.
 
 ## About the author
 

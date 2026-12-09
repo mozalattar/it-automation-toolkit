@@ -105,7 +105,7 @@ jobs:
           if (-not $csv) { Write-Host 'No results saved'; exit 1 }
           $rows = @(Import-Csv $csv.FullName)
           $rows | Format-Table Serial, Status, 'Days left', Product, Note -AutoSize | Out-String -Width 200
-          if ($rows.Count -ne 2) { Write-Host "Expected 2 unique serials, got $($rows.Count)"; exit 1 }
+          if ($rows.Count -ne 2 -or @($rows | Where-Object Status -eq "Not found").Count -ne 2) { Write-Host "Expected 2 unique serials, got $($rows.Count)"; exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
